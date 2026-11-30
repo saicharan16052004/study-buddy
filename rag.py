@@ -72,7 +72,7 @@ Question: {question}
 
 Answer:"""
 
-        client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key)
     for attempt in range(4):
         try:
             resp = client.models.generate_content(model=LLM_MODEL, contents=prompt)
