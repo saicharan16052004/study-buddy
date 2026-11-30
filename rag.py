@@ -1,3 +1,4 @@
+import time
 import fitz  # PyMuPDF
 import numpy as np
 import faiss
@@ -71,6 +72,14 @@ Question: {question}
 
 Answer:"""
 
-    client = genai.Client(api_key=api_key)
-    resp = client.models.generate_content(model=LLM_MODEL, contents=prompt)
-    return resp.text
+        client = genai.Client(api_key=api_key)
+    for attempt in range(4):
+        try:
+            resp = client.models.generate_content(model=LLM_MODEL, contents=prompt)
+            return resp.text
+        except Exception as e:
+            if "503" in str(e) or "UNAVAILABLE" in str(e):
+                time.sleep(2 ** attempt)
+                continue
+            raise
+    return "The AI model is busy right now. Please try again in a minute."
